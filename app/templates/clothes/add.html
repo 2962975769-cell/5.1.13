@@ -1,0 +1,243 @@
+{% extends "layout.html" %}
+
+{% block title %}衣橱 - 添加衣物{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="bi bi-plus-circle text-primary me-2"></i>添加新衣物
+        </h2>
+        <p class="text-muted">上传衣物图片，系统将自动识别衣物信息</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-image me-2"></i>上传图片
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data" id="add-clothing-form">
+                    <div class="mb-4">
+                        <div id="upload-area" class="upload-area">
+                            <i class="bi bi-cloud-upload display-4 text-muted mb-3"></i>
+                            <h5 class="mb-2">点击或拖拽图片到此处上传</h5>
+                            <p class="text-muted small mb-0">支持 JPG、PNG、GIF 格式</p>
+                        </div>
+                        <input type="file" id="image-input" name="image" accept="image/*" class="d-none" required>
+                    </div>
+                    
+                    <div id="preview-container" style="display: none;">
+                        <div class="text-center mb-3">
+                            <div class="preview-container">
+                                <img id="preview-image" class="img-thumbnail" alt="预览">
+                                <span id="remove-preview" class="remove-btn">&times;</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="recognition-result" class="mb-4"></div>
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">衣物名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label">衣物类型</label>
+                            <select class="form-select" id="type" name="type">
+                                <option value="T恤">T恤</option>
+                                <option value="衬衫">衬衫</option>
+                                <option value="卫衣">卫衣</option>
+                                <option value="毛衣">毛衣</option>
+                                <option value="外套">外套</option>
+                                <option value="夹克">夹克</option>
+                                <option value="西装">西装</option>
+                                <option value="裤子">裤子</option>
+                                <option value="牛仔裤">牛仔裤</option>
+                                <option value="短裤">短裤</option>
+                                <option value="裙子">裙子</option>
+                                <option value="连衣裙">连衣裙</option>
+                                <option value="鞋子">鞋子</option>
+                                <option value="靴子">靴子</option>
+                                <option value="运动鞋">运动鞋</option>
+                                <option value="围巾">围巾</option>
+                                <option value="帽子">帽子</option>
+                                <option value="包包">包包</option>
+                                <option value="配饰">配饰</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="color" class="form-label">颜色</label>
+                            <select class="form-select" id="color" name="color">
+                                <option value="白色">白色</option>
+                                <option value="黑色">黑色</option>
+                                <option value="灰色">灰色</option>
+                                <option value="米色">米色</option>
+                                <option value="红色">红色</option>
+                                <option value="粉色">粉色</option>
+                                <option value="橙色">橙色</option>
+                                <option value="黄色">黄色</option>
+                                <option value="绿色">绿色</option>
+                                <option value="青色">青色</option>
+                                <option value="蓝色">蓝色</option>
+                                <option value="紫色">紫色</option>
+                                <option value="棕色">棕色</option>
+                                <option value="卡其色">卡其色</option>
+                                <option value="驼色">驼色</option>
+                                <option value="金色">金色</option>
+                                <option value="银色">银色</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="style" class="form-label">风格</label>
+                            <select class="form-select" id="style" name="style">
+                                <option value="休闲">休闲</option>
+                                <option value="商务">商务</option>
+                                <option value="运动">运动</option>
+                                <option value="优雅">优雅</option>
+                                <option value="复古">复古</option>
+                                <option value="街头">街头</option>
+                                <option value="文艺">文艺</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="season" class="form-label">适合季节</label>
+                            <select class="form-select" id="season" name="season">
+                                <option value="四季">四季</option>
+                                <option value="春季">春季</option>
+                                <option value="夏季">夏季</option>
+                                <option value="秋季">秋季</option>
+                                <option value="冬季">冬季</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="occasion" class="form-label">适合场合</label>
+                            <select class="form-select" id="occasion" name="occasion">
+                                <option value="日常">日常</option>
+                                <option value="工作">工作</option>
+                                <option value="约会">约会</option>
+                                <option value="运动">运动</option>
+                                <option value="聚会">聚会</option>
+                                <option value="旅行">旅行</option>
+                                <option value="正式场合">正式场合</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-4">
+                            <label class="form-label d-block">收藏</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="is_favorite" name="is_favorite">
+                                <label class="form-check-label" for="is_favorite">
+                                    标记为收藏
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>保存衣物
+                        </button>
+                        <a href="{{ url_for('clothes.list') }}" class="btn btn-outline-secondary">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card sticky-top" style="top: 1rem;">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>小贴士
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="accordion" id="tipsAccordion">
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#tip1">
+                                如何让识别更准确？
+                            </button>
+                        </h2>
+                        <div id="tip1" class="accordion-collapse collapse show" data-bs-parent="#tipsAccordion">
+                            <div class="accordion-body">
+                                <ul class="mb-0 small">
+                                    <li>使用清晰、光线充足的照片</li>
+                                    <li>尽量让衣物占据画面主体</li>
+                                    <li>纯色背景更容易识别</li>
+                                    <li>如果识别不准确，可以手动修改</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#tip2">
+                                衣物类型说明
+                            </button>
+                        </h2>
+                        <div id="tip2" class="accordion-collapse collapse" data-bs-parent="#tipsAccordion">
+                            <div class="accordion-body small">
+                                <p class="mb-2"><strong>上装：</strong>T恤、衬衫、卫衣、毛衣、外套、夹克、西装</p>
+                                <p class="mb-2"><strong>下装：</strong>裤子、牛仔裤、短裤、裙子</p>
+                                <p class="mb-2"><strong>全身：</strong>连衣裙</p>
+                                <p class="mb-2"><strong>鞋履：</strong>鞋子、靴子、运动鞋</p>
+                                <p class="mb-0"><strong>配饰：</strong>围巾、帽子、包包、配饰</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#tip3">
+                                风格如何选择？
+                            </button>
+                        </h2>
+                        <div id="tip3" class="accordion-collapse collapse" data-bs-parent="#tipsAccordion">
+                            <div class="accordion-body small">
+                                <p class="mb-2"><strong>休闲：</strong>日常穿着，舒适自在</p>
+                                <p class="mb-2"><strong>商务：</strong>职场穿着，正式得体</p>
+                                <p class="mb-2"><strong>运动：</strong>运动健身，活力动感</p>
+                                <p class="mb-2"><strong>优雅：</strong>精致优雅，适合约会聚会</p>
+                                <p class="mb-2"><strong>复古：</strong>怀旧经典，独特品味</p>
+                                <p class="mb-2"><strong>街头：</strong>潮流时尚，个性鲜明</p>
+                                <p class="mb-0"><strong>文艺：</strong>清新脱俗，书卷气息</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-3 bg-light rounded">
+                    <h6 class="mb-2">
+                        <i class="bi bi-lightbulb text-warning me-1"></i>小提示
+                    </h6>
+                    <p class="small text-muted mb-0">
+                        完善的衣物信息可以让穿搭推荐更准确。建议为每件衣物填写完整的信息，包括风格、季节和适合场合。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 图片上传和识别功能已在 main.js 中实现
+</script>
+{% endblock %}

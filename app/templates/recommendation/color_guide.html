@@ -1,0 +1,139 @@
+{% extends "layout.html" %}
+
+{% block title %}色彩搭配指南{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="bi bi-palette text-primary me-2"></i>色彩搭配指南
+        </h2>
+        <p class="text-muted">掌握色彩搭配，让你的穿搭更出彩</p>
+    </div>
+</div>
+
+{% for category, rules in color_rules.items() %}
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            {% if category == '经典搭配' %}
+            <i class="bi bi-star text-warning me-2"></i>
+            {% elif category == '色系搭配' %}
+            <i class="bi bi-palette text-primary me-2"></i>
+            {% else %}
+            <i class="bi bi-calendar3 text-info me-2"></i>
+            {% endif %}
+            {{ category }}
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% for name, description in rules %}
+            <div class="col-md-6 mb-3">
+                <div class="p-3 border rounded">
+                    <h6 class="mb-2">{{ name }}</h6>
+                    <p class="text-muted small mb-0">{{ description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-grid me-2"></i>颜色速查表
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            {% set colors = [
+                ('白色', '#ffffff', '百搭基础色'),
+                ('黑色', '#000000', '百搭基础色'),
+                ('灰色', '#808080', '百搭基础色'),
+                ('米色', '#f5f5dc', '温柔优雅'),
+                ('红色', '#dc3545', '热情活力'),
+                ('粉色', '#ff69b4', '浪漫温柔'),
+                ('橙色', '#fd7e14', '温暖活力'),
+                ('黄色', '#ffc107', '明亮活泼'),
+                ('绿色', '#198754', '清新自然'),
+                ('青色', '#0dcaf0', '清爽活力'),
+                ('蓝色', '#0d6efd', '沉稳优雅'),
+                ('紫色', '#6f42c1', '神秘高贵'),
+                ('棕色', '#8b4513', '温暖成熟'),
+                ('卡其色', '#c2b280', '休闲自然'),
+                ('驼色', '#c19a6b', '高级优雅'),
+                ('金色', '#ffd700', '奢华高贵'),
+                ('银色', '#c0c0c0', '时尚低调')
+            ] %}
+            {% for name, color, desc in colors %}
+            <div class="col-6 col-md-4 col-lg-3 mb-3">
+                <div class="d-flex align-items-center p-2 border rounded">
+                    <div class="color-swatch me-3" style="background: {{ color }}; {% if name == '白色' %}border: 1px solid #dee2e6;{% endif %}"></div>
+                    <div>
+                        <h6 class="mb-0 small">{{ name }}</h6>
+                        <small class="text-muted">{{ desc }}</small>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">
+            <i class="bi bi-lightbulb text-warning me-2"></i>配色小贴士
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6 mb-4 mb-md-0">
+                <h6 class="mb-3">新手入门法则</h6>
+                <ul class="text-muted">
+                    <li class="mb-2">
+                        <strong>三色原则：</strong>全身颜色不超过三种（不含配饰）
+                    </li>
+                    <li class="mb-2">
+                        <strong>基础色优先：</strong>黑、白、灰、卡其、牛仔蓝是安全色
+                    </li>
+                    <li class="mb-2">
+                        <strong>上浅下深/上深下浅：</strong>保持视觉平衡
+                    </li>
+                    <li class="mb-2">
+                        <strong>内外同色系：</strong>内搭和外套同色系，层次感十足
+                    </li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6 class="mb-3">进阶技巧</h6>
+                <ul class="text-muted">
+                    <li class="mb-2">
+                        <strong>点缀色：</strong>用小面积亮色配饰点亮整体造型
+                    </li>
+                    <li class="mb-2">
+                        <strong>呼应法：</strong>上下装或配饰使用同色系呼应
+                    </li>
+                    <li class="mb-2">
+                        <strong>材质对比：</strong>不同材质的同色系搭配更有高级感
+                    </li>
+                    <li class="mb-2">
+                        <strong>季节适配：</strong>根据季节选择色系，春夏明亮，秋冬沉稳
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('recommendation.index') }}" class="btn btn-primary">
+            <i class="bi bi-magic me-2"></i>试试智能推荐
+        </a>
+    </div>
+</div>
+{% endblock %}

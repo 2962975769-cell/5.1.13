@@ -1,0 +1,135 @@
+{% extends "layout.html" %}
+
+{% block title %}衣橱 - 编辑衣物{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('clothes.list') }}">我的衣橱</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('clothes.detail', id=clothing.id) }}">{{ clothing.name }}</a></li>
+                <li class="breadcrumb-item active">编辑</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-pencil me-2"></i>编辑衣物信息
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {% if clothing.image_path %}
+                    <div class="mb-4 text-center">
+                        <img src="{{ url_for('static', filename=clothing.image_path) }}" 
+                             class="img-thumbnail" style="max-height: 200px;"
+                             alt="{{ clothing.name }}">
+                    </div>
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="name" class="form-label">衣物名称 <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               value="{{ clothing.name }}" required>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="type" class="form-label">衣物类型</label>
+                            <select class="form-select" id="type" name="type">
+                                {% for type in ['T恤', '衬衫', '卫衣', '毛衣', '外套', '夹克', '西装', 
+                                               '裤子', '牛仔裤', '短裤', '裙子', '连衣裙', 
+                                               '鞋子', '靴子', '运动鞋', '围巾', '帽子', '包包', '配饰'] %}
+                                <option value="{{ type }}" {% if clothing.type == type %}selected{% endif %}>
+                                    {{ type }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="color" class="form-label">颜色</label>
+                            <select class="form-select" id="color" name="color">
+                                {% for color in ['白色', '黑色', '灰色', '米色', '红色', '粉色', '橙色', '黄色', 
+                                                '绿色', '青色', '蓝色', '紫色', '棕色', '卡其色', '驼色', '金色', '银色'] %}
+                                <option value="{{ color }}" {% if clothing.color == color %}selected{% endif %}>
+                                    {{ color }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="style" class="form-label">风格</label>
+                            <select class="form-select" id="style" name="style">
+                                {% for style in ['休闲', '商务', '运动', '优雅', '复古', '街头', '文艺'] %}
+                                <option value="{{ style }}" {% if clothing.style == style %}selected{% endif %}>
+                                    {{ style }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="season" class="form-label">适合季节</label>
+                            <select class="form-select" id="season" name="season">
+                                {% for season in ['四季', '春季', '夏季', '秋季', '冬季'] %}
+                                <option value="{{ season }}" {% if clothing.season == season %}selected{% endif %}>
+                                    {{ season }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="occasion" class="form-label">适合场合</label>
+                            <select class="form-select" id="occasion" name="occasion">
+                                {% for occasion in ['日常', '工作', '约会', '运动', '聚会', '旅行', '正式场合'] %}
+                                <option value="{{ occasion }}" {% if clothing.occasion == occasion %}selected{% endif %}>
+                                    {{ occasion }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label d-block">状态</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_favorite" name="is_favorite"
+                                       {% if clothing.is_favorite %}checked{% endif %}>
+                                <label class="form-check-label" for="is_favorite">
+                                    标记为收藏
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="is_used" name="is_used"
+                                       {% if clothing.is_used %}checked{% endif %}>
+                                <label class="form-check-label" for="is_used">
+                                    正在使用（取消勾选标记为闲置）
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>保存修改
+                        </button>
+                        <a href="{{ url_for('clothes.detail', id=clothing.id) }}" class="btn btn-outline-secondary">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "layout.html" %}
+
+{% block title %}穿搭日历 - 详情{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('calendar.index', year=outfit.date.year, month=outfit.date.month) }}">穿搭日历</a></li>
+                <li class="breadcrumb-item active">详情</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-calendar3 me-2"></i>
+                    {{ outfit.date.strftime('%Y年%m月%d日') }} 穿搭记录
+                </h5>
+                <div class="btn-group">
+                    <a href="{{ url_for('calendar.edit', id=outfit.id) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>编辑
+                    </a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash me-1"></i>删除
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if outfit.description %}
+                <div class="mb-4">
+                    <h6 class="mb-2">穿搭备注</h6>
+                    <p class="text-muted">{{ outfit.description }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mb-4">
+                    <h6 class="mb-3">穿搭单品</h6>
+                    {% if clothes %}
+                    <div class="row g-3">
+                        {% for item in clothes %}
+                        <div class="col-6 col-md-4">
+                            <div class="card h-100">
+                                {% if item.image_path %}
+                                <img src="{{ url_for('static', filename=item.image_path) }}" 
+                                     class="card-img-top" style="height: 150px; object-fit: cover;"
+                                     alt="{{ item.name }}">
+                                {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                    <i class="bi bi-tshirt display-5 text-muted"></i>
+                                </div>
+                                {% endif %}
+                                <div class="card-body p-3">
+                                    <h6 class="card-title mb-1">{{ item.name }}</h6>
+                                    <div class="d-flex flex-wrap gap-1">
+                                        <span class="badge bg-light text-dark">{{ item.type }}</span>
+                                        <span class="badge bg-light text-dark">{{ item.color }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted">未选择任何衣物</p>
+                    {% endif %}
+                </div>
+                
+                <div class="text-muted small">
+                    <p class="mb-1">
+                        <i class="bi bi-calendar-plus me-1"></i>
+                        创建时间：{{ outfit.created_at.strftime('%Y-%m-%d %H:%M') if outfit.created_at else '-' }}
+                    </p>
+                    {% if outfit.updated_at %}
+                    <p class="mb-0">
+                        <i class="bi bi-calendar-check me-1"></i>
+                        最后更新：{{ outfit.updated_at.strftime('%Y-%m-%d %H:%M') }}
+                    </p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('calendar.index', year=outfit.date.year, month=outfit.date.month) }}" 
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-2"></i>返回日历
+        </a>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除这条穿搭记录吗？</p>
+                <p class="text-muted small mb-0">此操作不可撤销。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form action="{{ url_for('calendar.delete', id=outfit.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

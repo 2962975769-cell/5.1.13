@@ -1,0 +1,87 @@
+{% extends "layout.html" %}
+
+{% block title %}穿搭日历 - 添加记录{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('calendar.index') }}">穿搭日历</a></li>
+                <li class="breadcrumb-item active">添加记录</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-plus-circle me-2"></i>添加穿搭记录
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="date" class="form-label">日期 <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control" id="date" name="date" 
+                               value="{{ selected_date }}" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">选择衣物</label>
+                        <div class="card bg-light p-3">
+                            {% if clothes %}
+                            <div class="row g-2">
+                                {% for clothing in clothes %}
+                                <div class="col-6 col-md-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               id="clothing-{{ clothing.id }}" 
+                                               name="clothes" value="{{ clothing.id }}">
+                                        <label class="form-check-label d-flex align-items-center" 
+                                               for="clothing-{{ clothing.id }}">
+                                            {% if clothing.image_path %}
+                                            <img src="{{ url_for('static', filename=clothing.image_path) }}" 
+                                                 class="rounded me-2" style="width: 30px; height: 30px; object-fit: cover;">
+                                            {% else %}
+                                            <i class="bi bi-tshirt me-2"></i>
+                                            {% endif %}
+                                            <span class="small">{{ clothing.name }}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            {% else %}
+                            <p class="text-muted text-center mb-0">
+                                衣橱中暂无衣物，请先
+                                <a href="{{ url_for('clothes.add') }}">添加衣物</a>
+                            </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="description" class="form-label">备注</label>
+                        <textarea class="form-control" id="description" name="description" 
+                                  rows="3" placeholder="记录今天的穿搭心得..."></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save me-2"></i>保存记录
+                        </button>
+                        <a href="{{ url_for('calendar.index') }}" class="btn btn-outline-secondary">
+                            取消
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

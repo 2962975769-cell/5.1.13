@@ -1,0 +1,237 @@
+{% extends "layout.html" %}
+
+{% block title %}衣橱 - 统计{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="bi bi-bar-chart text-primary me-2"></i>衣橱统计
+        </h2>
+        <p class="text-muted">了解你的衣橱数据</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3 mb-md-0">
+        <div class="stats-card">
+            <div class="display-4 mb-2">{{ stats.total }}</div>
+            <p class="mb-0 opacity-90">衣物总数</p>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3 mb-md-0">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="display-4 text-danger mb-2">{{ stats.favorites }}</div>
+                <p class="mb-0 text-muted">收藏衣物</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3 mb-md-0">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="display-4 text-success mb-2">{{ stats.used }}</div>
+                <p class="mb-0 text-muted">常用衣物</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card h-100">
+            <div class="card-body text-center">
+                <div class="display-4 text-warning mb-2">{{ stats.unused }}</div>
+                <p class="mb-0 text-muted">闲置衣物</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-tags me-2"></i>衣物类型分布
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.by_type %}
+                <div class="list-group list-group-flush">
+                    {% for type, count in stats.by_type %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ type }}</span>
+                        <div class="d-flex align-items-center">
+                            <div class="progress me-3" style="width: 150px; height: 8px;">
+                                {% set percentage = (count / stats.total * 100) if stats.total > 0 else 0 %}
+                                <div class="progress-bar bg-primary" role="progressbar" 
+                                     style="width: {{ percentage }}%;"></div>
+                            </div>
+                            <span class="badge bg-primary rounded-pill">{{ count }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-palette me-2"></i>颜色分布
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.by_color %}
+                <div class="list-group list-group-flush">
+                    {% for color, count in stats.by_color %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <div class="color-swatch me-3" style="background: 
+                                {% if color == '白色' %}#ffffff; border: 1px solid #dee2e6;
+                                {% elif color == '黑色' %}#000000;
+                                {% elif color == '灰色' %}#6c757d;
+                                {% elif color == '米色' %}#f5f5dc;
+                                {% elif color == '红色' %}#dc3545;
+                                {% elif color == '粉色' %}#ff69b4;
+                                {% elif color == '橙色' %}#fd7e14;
+                                {% elif color == '黄色' %}#ffc107;
+                                {% elif color == '绿色' %}#198754;
+                                {% elif color == '青色' %}#0dcaf0;
+                                {% elif color == '蓝色' %}#0d6efd;
+                                {% elif color == '紫色' %}#6f42c1;
+                                {% elif color == '棕色' %}#8b4513;
+                                {% elif color == '卡其色' %}#c2b280;
+                                {% elif color == '驼色' %}#c19a6b;
+                                {% elif color == '金色' %}#ffd700;
+                                {% elif color == '银色' %}#c0c0c0;
+                                {% else %}#6c757d;
+                                {% endif %}
+                            "></div>
+                            <span>{{ color }}</span>
+                        </div>
+                        <span class="badge bg-secondary rounded-pill">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-star me-2"></i>风格分布
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if stats.by_style %}
+                <div class="list-group list-group-flush">
+                    {% for style, count in stats.by_style %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>{{ style }}</span>
+                        <span class="badge bg-info rounded-pill">{{ count }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted text-center py-3">暂无数据</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>使用建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    {% if stats.unused > 0 %}
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-exclamation-triangle text-warning me-2 mt-1"></i>
+                            <div>
+                                <strong>有 {{ stats.unused }} 件闲置衣物</strong>
+                                <p class="text-muted small mb-0">
+                                    考虑是否需要清理或捐赠这些不常穿的衣物
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                    {% endif %}
+                    
+                    {% if stats.total > 0 and stats.favorites / stats.total < 0.1 %}
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-info-circle text-info me-2 mt-1"></i>
+                            <div>
+                                <strong>收藏的衣物较少</strong>
+                                <p class="text-muted small mb-0">
+                                    可以将喜欢的衣物标记为收藏，方便快速找到
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                    {% endif %}
+                    
+                    <li class="mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-lightbulb text-primary me-2 mt-1"></i>
+                            <div>
+                                <strong>完善衣物信息</strong>
+                                <p class="text-muted small mb-0">
+                                    为每件衣物补充完整的风格、季节和场合信息，
+                                    可以让穿搭推荐更准确
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                    
+                    <li>
+                        <div class="d-flex">
+                            <i class="bi bi-calendar3 text-success me-2 mt-1"></i>
+                            <div>
+                                <strong>使用穿搭日历</strong>
+                                <p class="text-muted small mb-0">
+                                    记录每日穿搭，发现自己的穿搭习惯和偏好
+                                </p>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="bi bi-plus-circle text-primary me-2"></i>让你的衣橱更丰富
+                </h5>
+                <p class="text-muted mb-4">
+                    添加更多衣物，获取更精准的穿搭推荐
+                </p>
+                <a href="{{ url_for('clothes.add') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle me-2"></i>添加新衣物
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
