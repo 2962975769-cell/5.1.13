@@ -1,0 +1,207 @@
+{% extends "layout.html" %}
+
+{% block title %}衣橱 - {{ clothing.name }}{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('clothes.list') }}">我的衣橱</a></li>
+                <li class="breadcrumb-item active">{{ clothing.name }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-5 mb-4 mb-lg-0">
+        <div class="card">
+            <div class="card-body text-center p-4">
+                {% if clothing.image_path %}
+                <img src="{{ url_for('static', filename=clothing.image_path) }}" 
+                     class="img-fluid rounded" style="max-height: 400px;"
+                     alt="{{ clothing.name }}">
+                {% else %}
+                <div class="bg-light rounded d-flex align-items-center justify-content-center" style="height: 300px;">
+                    <i class="bi bi-tshirt display-1 text-muted"></i>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">衣物详情</h5>
+                <div class="btn-group">
+                    <a href="{{ url_for('clothes.edit', id=clothing.id) }}" class="btn btn-outline-primary btn-sm">
+                        <i class="bi bi-pencil me-1"></i>编辑
+                    </a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                        <i class="bi bi-trash me-1"></i>删除
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h3 class="mb-2">
+                        {{ clothing.name }}
+                        {% if clothing.is_favorite %}
+                        <i class="bi bi-heart-fill text-danger ms-2"></i>
+                        {% endif %}
+                    </h3>
+                    <div class="d-flex flex-wrap gap-2">
+                        <span class="badge bg-primary">{{ clothing.type }}</span>
+                        <span class="badge bg-secondary">{{ clothing.color }}</span>
+                        <span class="badge bg-success">{{ clothing.style }}</span>
+                        <span class="badge bg-info">{{ clothing.season }}</span>
+                        {% if not clothing.is_used %}
+                        <span class="badge bg-warning">闲置</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3">
+                            <small class="text-muted">衣物类型</small>
+                            <p class="mb-0 fw-bold">{{ clothing.type }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3">
+                            <small class="text-muted">颜色</small>
+                            <p class="mb-0 fw-bold">{{ clothing.color }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3">
+                            <small class="text-muted">风格</small>
+                            <p class="mb-0 fw-bold">{{ clothing.style }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="border rounded p-3">
+                            <small class="text-muted">适合季节</small>
+                            <p class="mb-0 fw-bold">{{ clothing.season }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="mb-2">适合场合</h6>
+                    <span class="badge bg-light text-dark">{{ clothing.occasion }}</span>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="mb-2">收藏状态</h6>
+                    {% if clothing.is_favorite %}
+                    <span class="badge bg-danger">
+                        <i class="bi bi-heart-fill me-1"></i>已收藏
+                    </span>
+                    {% else %}
+                    <span class="badge bg-secondary">未收藏</span>
+                    {% endif %}
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="mb-2">使用状态</h6>
+                    {% if clothing.is_used %}
+                    <span class="badge bg-success">常用</span>
+                    {% else %}
+                    <span class="badge bg-warning">闲置</span>
+                    {% endif %}
+                </div>
+                
+                <div class="text-muted small">
+                    <p class="mb-1"><i class="bi bi-calendar-plus me-1"></i>添加时间：{{ clothing.created_at.strftime('%Y-%m-%d %H:%M') if clothing.created_at else '-' }}</p>
+                    {% if clothing.updated_at %}
+                    <p class="mb-0"><i class="bi bi-calendar-check me-1"></i>最后更新：{{ clothing.updated_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>搭配建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3 mb-md-0">
+                        <h6 class="mb-2">推荐搭配颜色</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% if clothing.color in ['白色', '黑色', '灰色', '银色', '金色', '米色'] %}
+                            <span class="badge bg-light text-dark">百搭，适合所有颜色</span>
+                            {% elif clothing.color == '红色' %}
+                            <span class="badge bg-secondary">黑色</span>
+                            <span class="badge bg-light text-dark border">白色</span>
+                            <span class="badge bg-info text-white">蓝色</span>
+                            {% elif clothing.color == '蓝色' %}
+                            <span class="badge bg-light text-dark border">白色</span>
+                            <span class="badge bg-secondary">灰色</span>
+                            <span class="badge bg-light text-dark border">卡其色</span>
+                            {% elif clothing.color == '粉色' %}
+                            <span class="badge bg-light text-dark border">白色</span>
+                            <span class="badge bg-secondary">灰色</span>
+                            <span class="badge bg-light text-dark border">米色</span>
+                            {% elif clothing.color == '绿色' %}
+                            <span class="badge bg-light text-dark border">白色</span>
+                            <span class="badge bg-secondary">黑色</span>
+                            <span class="badge bg-light text-dark border">卡其色</span>
+                            {% else %}
+                            <span class="badge bg-light text-dark">白色</span>
+                            <span class="badge bg-secondary">黑色</span>
+                            <span class="badge bg-light text-dark">灰色</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="mb-2">适合场合</h6>
+                        <p class="text-muted mb-0">
+                            这件{{ clothing.type }}适合在{{ clothing.occasion }}场合穿着，
+                            风格为{{ clothing.style }}，适合{{ clothing.season }}穿着。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <a href="{{ url_for('recommendation.index') }}" class="btn btn-primary">
+                        <i class="bi bi-lightbulb me-2"></i>获取完整穿搭推荐
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除衣物 <strong>"{{ clothing.name }}"</strong> 吗？</p>
+                <p class="text-muted small mb-0">此操作不可撤销，相关的图片数据也将被删除。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form action="{{ url_for('clothes.delete', id=clothing.id) }}" method="POST" class="d-inline">
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

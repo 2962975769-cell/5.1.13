@@ -1,0 +1,246 @@
+{% extends "layout.html" %}
+
+{% block title %}穿搭推荐 - 结果{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+                <li class="breadcrumb-item"><a href="{{ url_for('recommendation.index') }}">穿搭推荐</a></li>
+                <li class="breadcrumb-item active">推荐结果</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card bg-gradient-primary text-white">
+            <div class="card-body p-4">
+                <div class="row align-items-center">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h3 class="mb-2">今日穿搭推荐</h3>
+                        <p class="mb-0 opacity-90">
+                            <i class="bi bi-geo-alt me-1"></i>{{ weather.city }}
+                            <span class="mx-2">|</span>
+                            <i class="bi bi-calendar-event me-1"></i>{{ occasion }}
+                        </p>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0 text-center">
+                        <div class="display-4 mb-1">{{ weather.icon }}</div>
+                        <div class="h3 mb-0">{{ weather.temperature }}°C</div>
+                        <small class="opacity-75">{{ weather.description }}</small>
+                    </div>
+                    <div class="col-md-4 text-md-end">
+                        <div class="small mb-1">
+                            <i class="bi bi-thermometer-half me-1"></i>体感温度: {{ weather.feels_like }}°C
+                        </div>
+                        <div class="small mb-1">
+                            <i class="bi bi-droplet me-1"></i>湿度: {{ weather.humidity }}%
+                        </div>
+                        <div class="small">
+                            <i class="bi bi-wind me-1"></i>风速: {{ weather.wind_speed }} m/s
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if outfits %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h3 class="mb-3">
+            <i class="bi bi-magic text-primary me-2"></i>为你推荐 {{ outfits|length }} 套穿搭
+        </h3>
+    </div>
+</div>
+
+{% for outfit in outfits %}
+<div class="card outfit-card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+            <div class="outfit-score me-3">{{ outfit.score }}</div>
+            <div>
+                <h5 class="card-title mb-0">推荐方案 #{{ loop.index }}</h5>
+                <small class="text-muted">{{ outfit.type }}</small>
+            </div>
+        </div>
+        <div class="btn-group">
+            <button class="btn btn-outline-primary btn-sm" onclick="saveOutfit({{ outfit.items|tojson }});">
+                <i class="bi bi-bookmark me-1"></i>保存
+            </button>
+            <button class="btn btn-outline-secondary btn-sm" onclick="shareOutfit({{ outfit.items|tojson }});">
+                <i class="bi bi-share me-1"></i>分享
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <h6 class="mb-3">穿搭单品</h6>
+                <div class="row g-3">
+                    {% for item in outfit.items %}
+                    <div class="col-6 col-md-4">
+                        <div class="card h-100">
+                            {% if item.image_path %}
+                            <img src="{{ url_for('static', filename=item.image_path) }}" 
+                                 class="card-img-top" style="height: 120px; object-fit: cover;"
+                                 alt="{{ item.name }}">
+                            {% else %}
+                            <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 120px;">
+                                <i class="bi bi-tshirt display-5 text-muted"></i>
+                            </div>
+                            {% endif %}
+                            <div class="card-body p-2">
+                                <h6 class="card-title mb-1 small">{{ item.name }}</h6>
+                                <div class="d-flex flex-wrap gap-1">
+                                    <span class="badge bg-light text-dark">{{ item.type }}</span>
+                                    <span class="badge bg-light text-dark">{{ item.color }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-md-4">
+                <h6 class="mb-3">推荐理由</h6>
+                <div class="p-3 bg-light rounded">
+                    <p class="text-muted small mb-0">{{ outfit.recommendation_reason }}</p>
+                </div>
+                
+                {% if weather.clothing_suggestion %}
+                <h6 class="mt-4 mb-2">天气建议</h6>
+                <div class="p-3 bg-info bg-opacity-10 rounded">
+                    <ul class="text-muted small mb-0">
+                        {% for suggestion in weather.clothing_suggestion %}
+                        <li>{{ suggestion }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% else %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="bi bi-emoji-frown display-1 text-muted"></i>
+                </div>
+                <h4 class="text-muted mb-3">暂时无法生成穿搭推荐</h4>
+                <p class="text-muted mb-4">可能是因为衣橱中的衣物不够，或者没有符合当前条件的衣物</p>
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ url_for('clothes.add') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle me-2"></i>添加更多衣物
+                    </a>
+                    <a href="{{ url_for('recommendation.index') }}" class="btn btn-outline-secondary">
+                        重新设置条件
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('recommendation.index') }}" class="btn btn-outline-primary">
+            <i class="bi bi-arrow-left me-2"></i>重新生成推荐
+        </a>
+    </div>
+</div>
+
+<div class="modal fade" id="saveModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">保存到穿搭日历</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="saveOutfitForm" action="{{ url_for('calendar.add') }}" method="POST">
+                    <div class="mb-3">
+                        <label for="outfitDate" class="form-label">选择日期</label>
+                        <input type="date" class="form-control" id="outfitDate" name="date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="outfitDescription" class="form-label">备注（可选）</label>
+                        <textarea class="form-control" id="outfitDescription" name="description" rows="2"></textarea>
+                    </div>
+                    <input type="hidden" id="outfitClothesIds" name="clothes">
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="button" class="btn btn-primary" onclick="document.getElementById('saveOutfitForm').submit();">
+                    保存
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('outfitDate');
+    if (dateInput) {
+        dateInput.value = today;
+    }
+});
+
+function saveOutfit(items) {
+    const clothesIds = items.map(item => item.id).join(',');
+    document.getElementById('outfitClothesIds').value = clothesIds;
+    
+    const modal = new bootstrap.Modal(document.getElementById('saveModal'));
+    modal.show();
+}
+
+function shareOutfit(items) {
+    const outfitText = '今日穿搭：\n' + items.map(item => `- ${item.name} (${item.color})`).join('\n');
+    
+    if (navigator.share) {
+        navigator.share({
+            title: '我的穿搭',
+            text: outfitText
+        });
+    } else {
+        navigator.clipboard.writeText(outfitText).then(() => {
+            showToast('穿搭信息已复制到剪贴板');
+        });
+    }
+}
+
+function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast show align-items-center text-bg-primary border-0';
+    toast.style.position = 'fixed';
+    toast.style.bottom = '20px';
+    toast.style.right = '20px';
+    toast.style.zIndex = '9999';
+    toast.innerHTML = `
+        <div class="d-flex">
+            <div class="toast-body">${message}</div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    `;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+{% endblock %}

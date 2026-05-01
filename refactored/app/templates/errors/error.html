@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+
+{% block title %}错误 - 智能衣橱{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-lg">
+                <div class="card-body text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-exclamation-triangle text-warning" style="font-size: 5rem;"></i>
+                    </div>
+                    
+                    {% if error %}
+                        <h2 class="mb-3 text-danger">
+                            {{ error.__class__.__name__ if error.__class__.__name__ != 'Exception' else '出错了' }}
+                        </h2>
+                        <p class="lead text-muted mb-4">{{ error.message if hasattr(error, 'message') else '发生了一个意外错误' }}</p>
+                        
+                        {% if error.details and error.details %}
+                        <div class="alert alert-info text-start">
+                            <strong>详细信息：</strong>
+                            <ul class="mb-0 mt-2">
+                                {% for key, value in error.details.items() %}
+                                    <li>{{ key }}: {{ value }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                        {% endif %}
+                    {% else %}
+                        <h2 class="mb-3 text-danger">出错了</h2>
+                        <p class="lead text-muted mb-4">页面加载时发生了一个意外错误</p>
+                    {% endif %}
+                    
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                        <button onclick="history.back()" class="btn btn-secondary me-sm-2">
+                            <i class="fas fa-arrow-left me-2"></i>返回上一页
+                        </button>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>返回首页
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2 text-warning"></i>可能的解决方案</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="mb-0">
+                        <li>检查网络连接是否正常</li>
+                        <li>刷新页面后重试</li>
+                        <li>清除浏览器缓存和Cookie</li>
+                        <li>如果问题持续存在，请联系技术支持</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

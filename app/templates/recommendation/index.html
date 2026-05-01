@@ -1,0 +1,235 @@
+{% extends "layout.html" %}
+
+{% block title %}穿搭推荐{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h2>
+            <i class="bi bi-lightbulb text-primary me-2"></i>智能穿搭推荐
+        </h2>
+        <p class="text-muted">根据天气和场合，为你推荐今日穿搭</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4 mb-lg-0">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-sliders me-2"></i>设置条件
+                </h5>
+            </div>
+            <div class="card-body">
+                <form action="{{ url_for('recommendation.generate') }}" method="GET">
+                    <div class="mb-4">
+                        <label for="city" class="form-label">
+                            <i class="bi bi-geo-alt me-1"></i>城市
+                        </label>
+                        <input type="text" class="form-control" id="city" name="city" 
+                               value="北京" placeholder="请输入城市名称">
+                        <small class="text-muted">用于获取当地天气信息</small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-calendar-event me-1"></i>场合
+                        </label>
+                        <div class="row g-2">
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-daily" value="日常" checked>
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-daily">
+                                        <i class="bi bi-house d-block display-6 text-primary mb-1"></i>
+                                        <small>日常</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-work" value="工作">
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-work">
+                                        <i class="bi bi-briefcase d-block display-6 text-primary mb-1"></i>
+                                        <small>工作</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-date" value="约会">
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-date">
+                                        <i class="bi bi-heart d-block display-6 text-danger mb-1"></i>
+                                        <small>约会</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-sport" value="运动">
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-sport">
+                                        <i class="bi bi-heart-pulse d-block display-6 text-success mb-1"></i>
+                                        <small>运动</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-party" value="聚会">
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-party">
+                                        <i class="bi bi-music-note-beamed d-block display-6 text-warning mb-1"></i>
+                                        <small>聚会</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-4">
+                                <div class="form-check form-option">
+                                    <input class="form-check-input d-none" type="radio" 
+                                           name="occasion" id="occasion-formal" value="正式场合">
+                                    <label class="form-check-label w-100 p-2 text-center border rounded cursor-pointer hover-shadow" 
+                                           for="occasion-formal">
+                                        <i class="bi bi-award d-block display-6 text-info mb-1"></i>
+                                        <small>正式</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-magic me-2"></i>生成穿搭推荐
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>推荐说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <h6 class="mb-2">
+                        <i class="bi bi-cloud-sun text-primary me-2"></i>天气因素
+                    </h6>
+                    <p class="text-muted small">
+                        系统会根据当前城市的温度、湿度、天气状况（晴、雨、雪等），
+                        为您推荐合适厚度和类型的衣物。
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="mb-2">
+                        <i class="bi bi-calendar-event text-primary me-2"></i>场合适配
+                    </h6>
+                    <p class="text-muted small">
+                        不同场合需要不同的穿搭风格。工作场合偏向正式商务，
+                        约会场合需要优雅浪漫，运动场合需要舒适透气。
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h6 class="mb-2">
+                        <i class="bi bi-palette text-primary me-2"></i>色彩搭配
+                    </h6>
+                    <p class="text-muted small">
+                        系统会根据色彩搭配原则（互补色、邻近色、中性色等），
+                        为您推荐和谐美观的穿搭组合。
+                    </p>
+                </div>
+                
+                <div class="p-3 bg-light rounded">
+                    <h6 class="mb-2">
+                        <i class="bi bi-lightbulb text-warning me-2"></i>小提示
+                    </h6>
+                    <ul class="text-muted small mb-0">
+                        <li>完善衣物信息可以获得更精准的推荐</li>
+                        <li>标记常用衣物可以让推荐更符合您的习惯</li>
+                        <li>如需真实天气数据，请配置 OpenWeatherMap API 密钥</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-palette me-2"></i>色彩搭配指南
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h6 class="mb-3">中性色 - 百搭神器</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <div class="color-swatch border" style="background: #ffffff;"></div>
+                            <div class="color-swatch" style="background: #000000;"></div>
+                            <div class="color-swatch" style="background: #808080;"></div>
+                            <div class="color-swatch" style="background: #c0c0c0;"></div>
+                            <div class="color-swatch" style="background: #ffd700;"></div>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            白、黑、灰、银、金等中性色可以与任何颜色搭配，是衣橱的基础必备色。
+                        </p>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h6 class="mb-3">同色系 - 高级感</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <div class="color-swatch" style="background: #00008b;"></div>
+                            <div class="color-swatch" style="background: #0000cd;"></div>
+                            <div class="color-swatch" style="background: #4169e1;"></div>
+                            <div class="color-swatch" style="background: #6495ed;"></div>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            选择同一色系中深浅不同的颜色进行搭配，营造出高级感和层次感。
+                        </p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6 class="mb-3">对比色 - 个性鲜明</h6>
+                        <div class="d-flex flex-wrap gap-2 mb-2">
+                            <div class="color-swatch" style="background: #dc3545;"></div>
+                            <div class="color-swatch border" style="background: #ffffff;"></div>
+                            <div class="color-swatch" style="background: #198754;"></div>
+                        </div>
+                        <p class="text-muted small mb-0">
+                            红色配绿色、蓝色配橙色等对比色组合，鲜明活力，适合追求个性的穿搭风格。
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="{{ url_for('recommendation.color_guide') }}" class="btn btn-outline-primary">
+                        <i class="bi bi-palette me-2"></i>查看完整色彩指南
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.form-option input[type="radio"]:checked + label {
+    border-color: #667eea !important;
+    background-color: #f8f9ff;
+}
+</style>
+{% endblock %}
