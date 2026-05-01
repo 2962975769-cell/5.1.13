@@ -1,0 +1,269 @@
+{% extends "layout.html" %}
+
+{% block title %}智能衣橱 - 首页{% endblock %}
+
+{% block content %}
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card bg-gradient-primary text-white">
+            <div class="card-body p-5">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <h1 class="display-4 fw-bold mb-3">今天穿什么？</h1>
+                        <p class="lead mb-4">智能衣橱帮你根据天气、场合和心情，轻松选择每日穿搭。告别选择困难，每一天都穿出精彩！</p>
+                        <div class="d-flex gap-3">
+                            <a href="{{ url_for('recommendation.index') }}" class="btn btn-light btn-lg">
+                                <i class="bi bi-lightbulb me-2"></i>获取今日推荐
+                            </a>
+                            <a href="{{ url_for('clothes.add') }}" class="btn btn-outline-light btn-lg">
+                                <i class="bi bi-plus-circle me-2"></i>添加新衣物
+                            </a>
+                        </div>
+                    </div>
+                    <div class="col-md-4 text-center d-none d-md-block">
+                        <i class="bi bi-tshirt display-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-cloud-sun me-2 text-primary"></i>今日天气
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="weather-info" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-bar-chart me-2 text-primary"></i>衣橱概览
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="wardrobe-stats" class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">加载中...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-12">
+        <h3 class="mb-4">快速操作</h3>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <a href="{{ url_for('clothes.add') }}" class="card h-100 text-decoration-none hover-shadow">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-plus-circle display-4 text-primary mb-3"></i>
+                <h5 class="card-title">添加衣物</h5>
+                <p class="card-text text-muted small">上传图片，智能识别衣物信息</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <a href="{{ url_for('recommendation.index') }}" class="card h-100 text-decoration-none hover-shadow">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-lightbulb display-4 text-success mb-3"></i>
+                <h5 class="card-title">穿搭推荐</h5>
+                <p class="card-text text-muted small">根据天气和场合获取推荐</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <a href="{{ url_for('calendar.index') }}" class="card h-100 text-decoration-none hover-shadow">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-calendar3 display-4 text-info mb-3"></i>
+                <h5 class="card-title">穿搭日历</h5>
+                <p class="card-text text-muted small">规划和记录每日穿搭</p>
+            </div>
+        </a>
+    </div>
+    
+    <div class="col-md-3 mb-3">
+        <a href="{{ url_for('clothes.stats') }}" class="card h-100 text-decoration-none hover-shadow">
+            <div class="card-body text-center py-4">
+                <i class="bi bi-pie-chart display-4 text-warning mb-3"></i>
+                <h5 class="card-title">衣橱统计</h5>
+                <p class="card-text text-muted small">查看衣橱数据分析</p>
+            </div>
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-palette me-2 text-primary"></i>色彩搭配小技巧
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="d-flex">
+                                    <div class="color-dot bg-black"></div>
+                                    <div class="color-dot bg-white border"></div>
+                                    <div class="color-dot bg-secondary"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">经典黑白灰</h6>
+                                <p class="text-muted small mb-0">永不过时的经典组合</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="d-flex">
+                                    <div class="color-dot" style="background: #0d6efd;"></div>
+                                    <div class="color-dot bg-white border"></div>
+                                    <div class="color-dot" style="background: #6f42c1;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">邻近色系</h6>
+                                <p class="text-muted small mb-0">和谐自然，视觉舒适</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="d-flex">
+                                    <div class="color-dot" style="background: #dc3545;"></div>
+                                    <div class="color-dot bg-white border"></div>
+                                    <div class="color-dot" style="background: #198754;"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">互补色对比</h6>
+                                <p class="text-muted small mb-0">鲜明活力，个性十足</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadWeather();
+    loadWardrobeStats();
+});
+
+function loadWeather() {
+    fetch('{{ url_for("main.weather") }}')
+        .then(response => response.json())
+        .then(data => {
+            const container = document.getElementById('weather-info');
+            let html = `
+                <div class="display-4 mb-2">${data.icon}</div>
+                <h3 class="mb-2">${data.temperature}°C</h3>
+                <p class="text-muted mb-2">${data.description}</p>
+                <p class="small text-muted mb-1">
+                    <i class="bi bi-thermometer-half"></i> 体感温度: ${data.feels_like}°C
+                </p>
+                <p class="small text-muted mb-1">
+                    <i class="bi bi-droplet"></i> 湿度: ${data.humidity}%
+                </p>
+                <p class="small text-muted mb-2">
+                    <i class="bi bi-wind"></i> 风速: ${data.wind_speed} m/s
+                </p>
+            `;
+            
+            if (data.clothing_suggestion && data.clothing_suggestion.length > 0) {
+                html += `
+                    <div class="alert alert-info small text-start mt-3 mb-0">
+                        <i class="bi bi-info-circle me-1"></i>
+                        ${data.clothing_suggestion[0]}
+                    </div>
+                `;
+            }
+            
+            if (data.is_mock) {
+                html += `
+                    <p class="small text-warning mt-2 mb-0">
+                        <i class="bi bi-exclamation-triangle me-1"></i>
+                        模拟数据，请配置天气API密钥获取真实数据
+                    </p>
+                `;
+            }
+            
+            container.innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById('weather-info').innerHTML = 
+                '<p class="text-muted">加载天气信息失败</p>';
+        });
+}
+
+function loadWardrobeStats() {
+    fetch('{{ url_for("clothes.stats") }}')
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const statsData = {
+                total: doc.querySelector('.card-body h1')?.textContent || '0',
+                favorites: 0,
+                used: 0,
+                unused: 0
+            };
+            
+            const container = document.getElementById('wardrobe-stats');
+            container.innerHTML = `
+                <div class="row">
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-3">
+                            <div class="display-6 text-primary">${statsData.total}</div>
+                            <p class="text-muted small mb-0">衣物总数</p>
+                        </div>
+                    </div>
+                    <div class="col-6 mb-3">
+                        <div class="border rounded p-3">
+                            <div class="display-6 text-success">-</div>
+                            <p class="text-muted small mb-0">可能组合</p>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('clothes.stats') }}" class="btn btn-outline-primary btn-sm">
+                    查看详细统计
+                </a>
+            `;
+        })
+        .catch(error => {
+            document.getElementById('wardrobe-stats').innerHTML = 
+                '<p class="text-muted">加载衣橱统计失败</p>';
+        });
+}
+</script>
+{% endblock %}

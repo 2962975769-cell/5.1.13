@@ -1,0 +1,163 @@
+{% extends "layout.html" %}
+
+{% block title %}穿搭日历{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2>
+            <i class="bi bi-calendar3 text-primary me-2"></i>穿搭日历
+        </h2>
+        <p class="text-muted">规划和记录你的每日穿搭</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('calendar.add') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>添加穿搭记录
+        </a>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div>
+            <a href="{{ url_for('calendar.index', year=calendar.prev_year, month=calendar.prev_month) }}" 
+               class="btn btn-outline-primary btn-sm me-2">
+                <i class="bi bi-chevron-left"></i>
+            </a>
+            <span class="h5 mb-0">{{ calendar.year }}年{{ calendar.month }}月</span>
+            <a href="{{ url_for('calendar.index', year=calendar.next_year, month=calendar.next_month) }}" 
+               class="btn btn-outline-primary btn-sm ms-2">
+                <i class="bi bi-chevron-right"></i>
+            </a>
+        </div>
+        <div>
+            <a href="{{ url_for('calendar.index') }}" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-calendar-event me-1"></i>回到今天
+            </a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="row g-0 text-center border-bottom">
+            <div class="col calendar-day bg-light py-2">
+                <strong class="text-danger">日</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong>一</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong>二</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong>三</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong>四</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong>五</strong>
+            </div>
+            <div class="col calendar-day bg-light py-2">
+                <strong class="text-danger">六</strong>
+            </div>
+        </div>
+        
+        <div class="row g-0">
+            {% set start_weekday = calendar.first_day.weekday() %}
+            {% set adjusted_start = (start_weekday + 1) % 7 %}
+            
+            {% for _ in range(adjusted_start) %}
+            <div class="col calendar-day other-month">
+                <span class="text-muted">-</span>
+            </div>
+            {% endfor %}
+            
+            {% for day in range(1, calendar.last_day.day + 1) %}
+                {% set current_date = calendar.first_day.replace(day=day) %}
+                {% set is_today = current_date == calendar.today %}
+                {% set has_outfit = day in calendar.outfits %}
+                {% set outfit = calendar.outfits.get(day) %}
+                
+                <div class="col calendar-day {% if is_today %}today{% endif %} {% if has_outfit %}has-outfit{% endif %}" style="min-height: 80px;">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <span class="fw-bold {% if is_today %}text-primary{% endif %}">{{ day }}</span>
+                        {% if has_outfit %}
+                        <span class="badge bg-primary rounded-circle p-1" style="width: 8px; height: 8px;"></span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if has_outfit and outfit.description %}
+                    <p class="text-muted small mt-1 mb-0 text-truncate" style="font-size: 10px;">
+                        {{ outfit.description[:20] }}{% if outfit.description|length > 20 %}...{% endif %}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="mt-1">
+                        <a href="{{ url_for('calendar.add', date=current_date.strftime('%Y-%m-%d')) }}" 
+                           class="text-decoration-none" title="添加穿搭">
+                            <i class="bi bi-plus-circle text-primary"></i>
+                        </a>
+                        {% if has_outfit %}
+                        <a href="{{ url_for('calendar.detail', id=outfit.id) }}" 
+                           class="text-decoration-none ms-1" title="查看详情">
+                            <i class="bi bi-eye text-secondary"></i>
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% set total_days = adjusted_start + day %}
+                {% if total_days % 7 == 0 and day < calendar.last_day.day %}
+                </div><div class="row g-0">
+                {% endif %}
+            {% endfor %}
+            
+            {% set remaining_days = (7 - ((adjusted_start + calendar.last_day.day) % 7)) % 7 %}
+            {% for _ in range(remaining_days) %}
+            <div class="col calendar-day other-month">
+                <span class="text-muted">-</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4 mb-md-0">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-info-circle me-2"></i>使用说明
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="text-muted small mb-0">
+                    <li class="mb-2">点击日期旁的 <i class="bi bi-plus-circle text-primary"></i> 图标添加当日穿搭</li>
+                    <li class="mb-2">带 <span class="badge bg-primary rounded-circle p-1" style="width: 8px; height: 8px;"></span> 标记的日期表示已有穿搭记录</li>
+                    <li class="mb-2">黄色背景表示今天</li>
+                    <li class="mb-2">可以将推荐的穿搭直接保存到日历</li>
+                    <li>在推荐页面点击"保存"按钮即可添加到日历</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="bi bi-lightbulb me-2"></i>使用建议
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="text-muted small mb-0">
+                    <li class="mb-2">提前规划下周穿搭，节省早晨时间</li>
+                    <li class="mb-2">记录穿搭可以发现自己的穿衣习惯</li>
+                    <li class="mb-2">分析穿搭记录，了解哪些衣服更常穿</li>
+                    <li class="mb-2">可以尝试不同的搭配组合</li>
+                    <li>根据天气提前准备第二天的衣服</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

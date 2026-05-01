@@ -1,0 +1,84 @@
+{% extends "layout.html" %}
+
+{% block title %}衣橱 - 全部衣物{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h2>
+            <i class="bi bi-wardrobe text-primary me-2"></i>我的衣橱
+        </h2>
+        <p class="text-muted">共 {{ clothes|length }} 件衣物</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('clothes.add') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-2"></i>添加衣物
+        </a>
+    </div>
+</div>
+
+{% if clothes %}
+<div class="row g-4">
+    {% for clothing in clothes %}
+    <div class="col-6 col-md-4 col-lg-3">
+        <div class="card clothing-card h-100">
+            <div class="position-relative">
+                {% if clothing.image_path %}
+                <img src="{{ url_for('static', filename=clothing.image_path) }}" 
+                     class="card-img-top clothing-image" 
+                     alt="{{ clothing.name }}">
+                {% else %}
+                <div class="clothing-image d-flex align-items-center justify-content-center bg-light">
+                    <i class="bi bi-tshirt display-4 text-muted"></i>
+                </div>
+                {% endif %}
+                
+                {% if clothing.is_favorite %}
+                <span class="position-absolute top-2 end-2">
+                    <i class="bi bi-heart-fill text-danger"></i>
+                </span>
+                {% endif %}
+                
+                {% if not clothing.is_used %}
+                <span class="position-absolute top-2 start-2">
+                    <span class="badge bg-secondary">闲置</span>
+                </span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <h6 class="card-title mb-1">{{ clothing.name }}</h6>
+                <div class="d-flex flex-wrap gap-1 mb-2">
+                    <span class="badge bg-light text-dark">{{ clothing.type }}</span>
+                    <span class="badge bg-light text-dark">{{ clothing.color }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ clothing.style }} · {{ clothing.season }}</small>
+                    <div class="btn-group" role="group">
+                        <a href="{{ url_for('clothes.detail', id=clothing.id) }}" 
+                           class="btn btn-sm btn-outline-primary" title="查看详情">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a href="{{ url_for('clothes.edit', id=clothing.id) }}" 
+                           class="btn btn-sm btn-outline-secondary" title="编辑">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="text-center py-5">
+    <div class="mb-4">
+        <i class="bi bi-wardrobe display-1 text-muted"></i>
+    </div>
+    <h4 class="text-muted mb-3">衣橱是空的</h4>
+    <p class="text-muted mb-4">开始添加你的第一件衣物吧！</p>
+    <a href="{{ url_for('clothes.add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle me-2"></i>添加第一件衣物
+    </a>
+</div>
+{% endif %}
+{% endblock %}
